@@ -67,7 +67,7 @@ Les tests « connexion réussie » sont sautés si `E2E_USER_EMAIL` / `E2E_USER_
 | `ui/login` | connexion, erreurs de saisie, lien magique |
 | `ui/home` | liens vers les sections (ordinateur et téléphone), lien direct, pages ouvertes depuis le haut |
 | `ui/contact` | message reçu par e-mail, texte gardé si l'API est injoignable, champs obligatoires |
-| `ui/legal` | accès au formulaire depuis la politique de confidentialité, onglets stables au clic |
+| `ui/legal` | accès au formulaire depuis la politique de confidentialité, mentions légales, une adresse par page, onglets stables au clic |
 | `ui/responsive` | aucun défilement horizontal sur les pages publiques, de 320 à 940 px |
 
 L'API limite certaines routes par adresse IP (`/auth/signup` et `/contact` : 5

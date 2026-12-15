@@ -16,9 +16,29 @@ test.describe('Pages légales (UI)', () => {
     await expect(legal.messageInput).toBeVisible();
   });
 
+  test('chaque page légale a son adresse, depuis le pied de page comme les onglets', async ({
+    page,
+  }) => {
+    await legal.goto('/cgu');
+    await page
+      .getByRole('navigation', { name: 'Informations légales' })
+      .getByRole('button', { name: 'Mentions légales' })
+      .click();
+    await expect(page).toHaveURL(/\/mentions-legales$/);
+    await expect(page.getByRole('heading', { name: 'Mentions légales' })).toBeVisible();
+
+    await legal.tab('Conditions de vente').click();
+    await expect(page).toHaveURL(/\/cgv$/);
+
+    await page.goBack();
+    await expect(legal.tab('Mentions légales')).toHaveAttribute('aria-selected', 'true');
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Mentions légales' })).toBeVisible();
+  });
+
   test('les onglets ne se déplacent pas au clic', async ({ page }) => {
     await legal.goto('/cgu');
-    await expect(legal.tabs).toHaveCount(4);
+    await expect(legal.tabs).toHaveCount(5);
     await page.evaluate(() => document.fonts.ready);
     const positions = () =>
       legal.tabs.evaluateAll((tabs) =>
@@ -29,7 +49,12 @@ test.describe('Pages légales (UI)', () => {
       );
     const before = await positions();
 
-    for (const name of ['Conditions de vente', 'Confidentialité & RGPD', 'Contact & DPO']) {
+    for (const name of [
+      'Mentions légales',
+      'Conditions de vente',
+      'Confidentialité & RGPD',
+      'Contact & DPO',
+    ]) {
       await legal.tab(name).click();
       await expect(legal.tab(name)).toHaveAttribute('aria-selected', 'true');
       // Laisse finir l'animation de l'onglet avant de mesurer.

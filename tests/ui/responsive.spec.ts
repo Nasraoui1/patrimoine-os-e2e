@@ -1,7 +1,17 @@
 import { expect, test } from '../fixtures';
 
 /** Pages publiques : aucune ne doit défiler horizontalement. */
-const PAGES = ['/', '/login', '/register', '/forgot-password', '/cgu', '/cgv', '/privacy', '/contact'];
+const PAGES = [
+  '/',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/mentions-legales',
+  '/cgu',
+  '/cgv',
+  '/privacy',
+  '/contact',
+];
 
 /** Petit téléphone, téléphone courant, tablette, petite fenêtre d'ordinateur. */
 const WIDTHS = [320, 375, 768, 940];

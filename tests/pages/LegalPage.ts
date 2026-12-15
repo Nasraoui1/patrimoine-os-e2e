@@ -22,7 +22,7 @@ export class LegalPage {
     this.errorAlert = page.getByRole('alert');
   }
 
-  async goto(path: '/cgu' | '/cgv' | '/privacy' | '/contact'): Promise<void> {
+  async goto(path: '/mentions-legales' | '/cgu' | '/cgv' | '/privacy' | '/contact'): Promise<void> {
     await this.page.goto(path);
   }
 
