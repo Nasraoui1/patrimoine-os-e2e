@@ -13,10 +13,10 @@ Les tests unitaires restent dans chaque repo (Jest côté API, Vitest côté web
 tests/
   api/          # tests HTTP de l'API (request fixture)
   ui/           # tests navigateur
-  pages/        # Page Objects (LoginPage, ...)
-utils/          # données de test, helpers
+  pages/        # Page Objects (LoginPage, HomePage, LegalPage)
+utils/          # données de test, lecture des e-mails (Mailpit)
 playwright.config.ts
-.github/workflows/e2e.yml   # CI : démarre Postgres + API + Web puis lance les tests
+.github/workflows/e2e.yml   # CI : démarre Postgres + Mailpit + API + Web puis lance les tests
 ```
 
 ## Prérequis
@@ -25,12 +25,17 @@ L'API et le front doivent tourner en local :
 
 ```bash
 # dans patrimoine-os-api
-npm run db:up
+npm run db:up          # PostgreSQL et Mailpit
+npm run migration:run
 npm run start:dev
 
 # dans patrimoine-os-web
 npm run dev
 ```
+
+Le test du formulaire de contact lit l'e-mail reçu dans Mailpit : `CONTACT_EMAIL`
+doit être définie dans le `.env.dev` de l'API (valeur fournie dans son
+`.env.example`).
 
 ## Installation
 
@@ -53,6 +58,21 @@ cp .env.example .env   # puis renseigner un compte de test si besoin
 | `npm run codegen` | Enregistre un scénario en cliquant dans l'app |
 
 Les tests « connexion réussie » sont sautés si `E2E_USER_EMAIL` / `E2E_USER_PASSWORD` ne sont pas définis (le compte doit avoir un email vérifié et pas de 2FA).
+
+## Ce qui est couvert
+
+| Fichier | Scénarios |
+| --- | --- |
+| `api/health`, `api/auth`, `api/contact` | état de l'API, inscription, connexion, refus d'un message de contact incomplet |
+| `ui/login` | connexion, erreurs de saisie, lien magique |
+| `ui/home` | liens vers les sections (ordinateur et téléphone), lien direct, pages ouvertes depuis le haut |
+| `ui/contact` | message reçu par e-mail, texte gardé si l'API est injoignable, champs obligatoires |
+| `ui/legal` | accès au formulaire depuis la politique de confidentialité, onglets stables au clic |
+| `ui/responsive` | aucun défilement horizontal sur les pages publiques, de 320 à 940 px |
+
+L'API limite certaines routes par adresse IP (`/auth/signup` et `/contact` : 5
+requêtes par heure). Au-delà, les tests concernés sont sautés : relancer l'API
+remet les compteurs à zéro.
 
 ## Conventions
 

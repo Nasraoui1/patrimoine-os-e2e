@@ -24,10 +24,15 @@ jobs:
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      # Boîte de réception de test : les e-mails envoyés par l'API y sont lus par les tests.
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
 
     env:
       WEB_URL: http://localhost:5173
       API_URL: http://localhost:3000/api/v1
+      MAILPIT_URL: http://localhost:8025
 
     steps:
       - name: Checkout e2e
@@ -73,10 +78,11 @@ jobs:
           SMTP_HOST: localhost
           SMTP_PORT: 1025
           MAIL_FROM: no-reply@example.test
+          CONTACT_EMAIL: contact@example.test
         run: |
           npm ci
           npm run build
-          npm run migration:run || true
+          npm run migration:run
           nohup npm run start:prod > api.log 2>&1 &
 
       - name: Start Web
