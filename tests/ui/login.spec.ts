@@ -49,7 +49,12 @@ test.describe('Connexion (UI)', () => {
 
   test('connecte un utilisateur valide', async ({ page }) => {
     test.skip(!testUser.isConfigured, 'E2E_USER_EMAIL / E2E_USER_PASSWORD non définis');
+    const response = page.waitForResponse((res) => res.url().endsWith('/auth/login'));
     await loginPage.login(testUser.email, testUser.password);
+    test.skip(
+      (await response).status() === 429,
+      'Rate limit /auth/login atteint (5/min) - relancer plus tard',
+    );
     await expect(page).not.toHaveURL(/\/login/);
   });
 });

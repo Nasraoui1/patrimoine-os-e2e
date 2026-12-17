@@ -41,9 +41,12 @@ doit être définie dans le `.env.dev` de l'API (valeur fournie dans son
 
 ```bash
 npm install
-npx playwright install
+npx playwright install chromium firefox
 cp .env.example .env   # puis renseigner un compte de test si besoin
 ```
+
+Compte de test possible : `proprietaire@patrimoine-os.example`, créé par
+`npm run seed` côté API, avec le mot de passe choisi dans `SEED_PASSWORD`.
 
 ## Lancer les tests
 
@@ -71,8 +74,15 @@ Les tests « connexion réussie » sont sautés si `E2E_USER_EMAIL` / `E2E_USER_
 | `ui/responsive` | aucun défilement horizontal sur les pages publiques, de 320 à 940 px |
 
 L'API limite certaines routes par adresse IP (`/auth/signup` et `/contact` : 5
-requêtes par heure). Au-delà, les tests concernés sont sautés : relancer l'API
-remet les compteurs à zéro.
+requêtes par heure, `/auth/login` : 5 par minute). Au-delà, les tests concernés
+sont sautés : relancer l'API remet les compteurs à zéro.
+
+## Dépannage
+
+| Symptôme | Cause et solution |
+| --- | --- |
+| Tous les tests Firefox échouent avec `Could not find profile folder` | le Firefox de Playwright 1.65 ne démarre pas sur notre Mac sous macOS 27 : lancer `npm run test:api` et `npm run test:ui` (Chromium). La CI, sous Linux, lance aussi Firefox |
+| `ECONNREFUSED` sur le port 3000 ou 5173 | l'API ou le site n'est pas lancé : voir les prérequis |
 
 ## Conventions
 

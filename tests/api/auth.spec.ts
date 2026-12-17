@@ -11,6 +11,13 @@ async function signup(request: APIRequestContext, data: Record<string, unknown>)
   return res;
 }
 
+/** Même règle pour /auth/login, limité à 5 requêtes/minute par IP. */
+async function login(request: APIRequestContext, data: Record<string, unknown>) {
+  const res = await request.post('auth/login', { data });
+  test.skip(res.status() === 429, 'Rate limit /auth/login atteint (5/min) - relancer plus tard');
+  return res;
+}
+
 test.describe('Auth (API)', () => {
   test.describe('POST /auth/signup', () => {
     test.describe.configure({ mode: 'serial' });
@@ -44,25 +51,23 @@ test.describe('Auth (API)', () => {
 
   test.describe('POST /auth/login', () => {
     test('refuse des identifiants inconnus (401)', async ({ request }) => {
-      const res = await request.post('auth/login', {
-        data: { email: uniqueEmail('nobody'), password: 'MauvaisMotDePasse!1' },
+      const res = await login(request, {
+        email: uniqueEmail('nobody'), password: 'MauvaisMotDePasse!1',
       });
       expect(res.status()).toBe(401);
     });
 
     test('refuse un body invalide (400)', async ({ request }) => {
-      const res = await request.post('auth/login', { data: { email: 'pas-un-email' } });
+      const res = await login(request, { email: 'pas-un-email' });
       expect(res.status()).toBe(400);
     });
 
     test('connecte un utilisateur valide et donne accès à /auth/me', async ({ request }) => {
       test.skip(!testUser.isConfigured, 'E2E_USER_EMAIL / E2E_USER_PASSWORD non définis');
 
-      const login = await request.post('auth/login', {
-        data: { email: testUser.email, password: testUser.password },
-      });
-      expect(login.status()).toBe(200);
-      const { accessToken } = await login.json();
+      const res = await login(request, { email: testUser.email, password: testUser.password });
+      expect(res.status()).toBe(200);
+      const { accessToken } = await res.json();
       expect(accessToken).toBeTruthy();
 
       const me = await request.get('auth/me', { headers: { Authorization: `Bearer ${accessToken}` } });
